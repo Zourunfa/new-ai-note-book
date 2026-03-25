@@ -1,0 +1,81 @@
+// Prisma Schema 示例
+// 更多信息: https://www.prisma.io/docs/reference/tools-reference/prisma-schema
+
+// 数据源配置
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Prisma Client 生成器
+generator client {
+  provider = "prisma-client-js"
+  // 生成自定义输出
+  // output   = "./src/generated/client"
+}
+
+// ============ 用户模型 ============
+model User {
+  id           String    @id @default(uuid())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  fullName     String?   @map("full_name")
+  bio          String?   @db.Text
+  avatarUrl    String?   @map("avatar_url")
+  isActive     Boolean   @default(true) @map("is_active")
+  role         UserRole  @default(USER)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // 关系
+  posts        Post[]
+  comments     Comment[]
+
+  @@map("users")
+}
+
+// ============ 文章模型 ============
+model Post {
+  id        String    @id @default(uuid())
+  title     String    @db.VarChar(255)
+  content   String    @db.Text
+  excerpt   String?   @db.Text
+  published Boolean   @default(false)
+  authorId  String    @map("author_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  // 关系
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments  Comment[]
+
+  @@index([authorId])
+  @@index([createdAt(sort: Desc)])
+  @@map("posts")
+}
+
+// ============ 评论模型 ============
+model Comment {
+  id        String   @id @default(uuid())
+  content   String   @db.Text
+  postId    String   @map("post_id")
+  authorId  String   @map("author_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // 关系
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([authorId])
+  @@map("comments")
+}
+
+// ============ 枚举类型 ============
+enum UserRole {
+  USER
+  ADMIN
+  MODERATOR
+}

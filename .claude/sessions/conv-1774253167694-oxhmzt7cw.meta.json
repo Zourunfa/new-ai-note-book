@@ -1,0 +1,19 @@
+{
+  "id": "conv-1774253167694-oxhmzt7cw",
+  "title": "Identify AI model information",
+  "titleGenerationStatus": "success",
+  "createdAt": 1774253167694,
+  "updatedAt": 1774256495805,
+  "lastResponseAt": 1774256495805,
+  "sessionId": "93122d94-81de-4d34-b86d-4b736003f247",
+  "sdkSessionId": "93122d94-81de-4d34-b86d-4b736003f247",
+  "usage": {
+    "model": "haiku",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  }
+}
