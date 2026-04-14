@@ -1,0 +1,207 @@
+{
+  "id": "conv-1775380579184-g7nglq7pb",
+  "title": "Generate Vercel documentation reference",
+  "titleGenerationStatus": "success",
+  "createdAt": 1775380579187,
+  "updatedAt": 1775876422650,
+  "lastResponseAt": 1775876422650,
+  "sessionId": "e7110448-d298-44db-a3c6-adc6e4b4d517",
+  "sdkSessionId": "e7110448-d298-44db-a3c6-adc6e4b4d517",
+  "currentNote": "claudeCode/Ralph Wiggum Technique - Claude Code 自主编码循环教程.md",
+  "usage": {
+    "model": "sonnet",
+    "inputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "cacheReadInputTokens": 0,
+    "contextWindow": 200000,
+    "contextTokens": 0,
+    "percentage": 0
+  },
+  "subagentData": {
+    "call_a597a8f6cff2488182a5504b": {
+      "id": "call_a597a8f6cff2488182a5504b",
+      "description": "Fetch and analyze GitHub repo",
+      "prompt": "I need you to thoroughly analyze the GitHub repository at https://github.com/frankbria/ralph-claude-code\n\n1. First, fetch the README and understand what this project is about\n2. Then explore the repo structure - look at key files like package.json, main source files, config files, etc.\n3. Focus on understanding:\n   - What is this project? What does it do?\n   - How does it work technically? (architecture, key components)\n   - What features does it provide?\n   - How does it relate to \"ralph-loop\" concept in Claude Code?\n\nUse the web reader tool to fetch the GitHub page and any raw files you need. Start with:\n- https://github.com/frankbria/ralph-claude-code (main page/README)\n- Look for src/ directory, package.json, and any config files\n\nProvide a comprehensive summary of the project, its architecture, features, and technical implementation details.",
+      "status": "completed",
+      "toolCalls": [
+        {
+          "id": "call_faffb17bea4a42d9a16a6591",
+          "name": "Bash",
+          "input": {
+            "command": "curl -sL \"https://api.github.com/repos/frankbria/ralph-claude-code/git/trees/main?recursive=1\" | python3 -c \"import json,sys; data=json.load(sys.stdin); [print(t['path']) for t in data.get('tree',[])]\" 2>/dev/null | head -200",
+            "description": "List all files in the repo tree"
+          },
+          "status": "error",
+          "isExpanded": false,
+          "result": "Hook PreToolUse:Bash denied this tool"
+        },
+        {
+          "id": "call_6abe00f6a4054aaeaccb8e87",
+          "name": "TodoWrite",
+          "input": {
+            "todos": [
+              {
+                "content": "Fetch and understand README (done)",
+                "status": "completed",
+                "activeForm": "Fetching README"
+              },
+              {
+                "content": "Explore repo file structure via GitHub API",
+                "status": "in_progress",
+                "activeForm": "Exploring repo file structure"
+              },
+              {
+                "content": "Read core source files (ralph_loop.sh, response analyzer, circuit breaker)",
+                "status": "pending",
+                "activeForm": "Reading core source files"
+              },
+              {
+                "content": "Read supporting library files (CLI, session, rate limiting)",
+                "status": "pending",
+                "activeForm": "Reading supporting library files"
+              },
+              {
+                "content": "Read install/setup scripts and config",
+                "status": "pending",
+                "activeForm": "Reading install/setup scripts"
+              },
+              {
+                "content": "Compile comprehensive analysis",
+                "status": "pending",
+                "activeForm": "Compiling comprehensive analysis"
+              }
+            ]
+          },
+          "status": "completed",
+          "isExpanded": false,
+          "result": "Todos have been modified successfully. Ensure that you continue to use the todo list to track your progress. Please proceed with the current tasks if applicable"
+        },
+        {
+          "id": "call_d88a7117f48f40aaa569b14c",
+          "name": "TodoWrite",
+          "input": {
+            "todos": [
+              {
+                "activeForm": "Fetching README",
+                "content": "Fetch and understand README",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Exploring repo file structure",
+                "content": "Explore repo file structure via GitHub API",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Reading core source files",
+                "content": "Read core source files (ralph_loop.sh, response analyzer, circuit breaker)",
+                "status": "in_progress"
+              },
+              {
+                "activeForm": "Reading supporting library files",
+                "content": "Read supporting library files (CLI, session, rate limiting)",
+                "status": "pending"
+              },
+              {
+                "activeForm": "Reading install/setup scripts",
+                "content": "Read install/setup scripts and config",
+                "status": "pending"
+              },
+              {
+                "activeForm": "Compiling comprehensive analysis",
+                "content": "Compile comprehensive analysis",
+                "status": "pending"
+              }
+            ]
+          },
+          "status": "completed",
+          "isExpanded": false,
+          "result": "Todos have been modified successfully. Ensure that you continue to use the todo list to track your progress. Please proceed with the current tasks if applicable"
+        },
+        {
+          "id": "call_92a6569fc6a346be96fa0498",
+          "name": "TodoWrite",
+          "input": {
+            "todos": [
+              {
+                "activeForm": "Fetching README",
+                "content": "Fetch and understand README",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Exploring repo file structure",
+                "content": "Explore repo file structure via GitHub API",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Reading core source files",
+                "content": "Read core source files (ralph_loop.sh, response analyzer, circuit breaker)",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Reading supporting library files",
+                "content": "Read supporting library files (CLI, session, rate limiting)",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Reading install/setup scripts",
+                "content": "Read install/setup scripts and config",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Compiling comprehensive analysis",
+                "content": "Compile comprehensive analysis",
+                "status": "in_progress"
+              }
+            ]
+          },
+          "status": "completed",
+          "isExpanded": false,
+          "result": "Todos have been modified successfully. Ensure that you continue to use the todo list to track your progress. Please proceed with the current tasks if applicable"
+        },
+        {
+          "id": "call_5058c561650643499e0de19b",
+          "name": "TodoWrite",
+          "input": {
+            "todos": [
+              {
+                "activeForm": "Fetching README",
+                "content": "Fetch and understand README",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Exploring repo file structure",
+                "content": "Explore repo file structure via GitHub API",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Reading core source files",
+                "content": "Read core source files (ralph_loop.sh, response analyzer, circuit breaker)",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Reading supporting library files",
+                "content": "Read supporting library files (CLI, session, rate limiting)",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Reading install/setup scripts",
+                "content": "Read install/setup scripts and config",
+                "status": "completed"
+              },
+              {
+                "activeForm": "Compiling comprehensive analysis",
+                "content": "Compile comprehensive analysis",
+                "status": "completed"
+              }
+            ]
+          },
+          "status": "completed",
+          "isExpanded": false,
+          "result": "Todos have been modified successfully. Ensure that you continue to use the todo list to track your progress. Please proceed with the current tasks if applicable"
+        }
+      ],
+      "isExpanded": false,
+      "result": "I now have a thorough understanding of the entire project. Here is my comprehensive analysis.\n\n---\n\n## Comprehensive Analysis: ralph-claude-code\n\n### What Is This Project?\n\n**Ralph** (full repo: `frankbria/ralph-claude-code`) is an autonomous AI development loop for Anthropic's Claude Code CLI. It implements the \"Ralph Wiggum technique\" originally coined by Geoffrey Huntley -- a pattern where Claude Code is run in a continuous loop, each iteration picking up where the last one left off, until a project is complete.\n\nThe name \"Ralph\" is a reference to Ralph Wiggum from The Simpsons, and the core idea is: **let Claude Code autonomously iterate on your project, with built-in safeguards to prevent infinite loops and API overuse.**\n\n- **Version**: v0.11.5 (pre-1.0, actively developed)\n- **License**: MIT\n- **Language**: Entirely Bash (shell scripts), no Node.js/Python runtime code\n- **Test Framework**: BATS (Bash Automated Testing System)\n- **Test Coverage**: 566 tests, 100% pass rate\n\n---\n\n### Architecture and Technical Implementation\n\nThe project is a pure **Bash-based orchestration layer** that wraps the Claude Code CLI (`claude` command from `@anthropic-ai/claude-code`). It has no runtime code of its own -- it drives Claude Code as an external subprocess and analyzes its output.\n\n#### Core Loop (`ralph_loop.sh` -- 105KB, the heart of the system)\n\nThe main loop follows this cycle:\n\n1. **Read Instructions** -- Loads `.ralph/PROMPT.md` with project requirements\n2. **Execute Claude Code** -- Runs `claude` CLI with the prompt, context, and configured tools\n3. **Analyze Response** -- Parses Claude's output (JSON or text) for completion signals\n4. **Track Progress** -- Updates task lists, logs, circuit breaker state\n5. **Evaluate Exit** -- Checks dual-condition exit gate (completion indicators + EXIT_SIGNAL)\n6. **Repeat** -- Continues until project is complete or limits are reached\n\nThe Claude Code CLI is invoked with flags like `--output-format json`, `--allowed-tools`, `--resume <session_id>`, and `--continue` for session continuity.\n\n#### Key Components (in `lib/` directory)\n\n1. **`response_analyzer.sh`** (~41KB) -- The intelligence layer:\n   - Detects output format (JSON vs text) and parses accordingly\n   - Supports three JSON formats: flat, Claude CLI object, and Claude CLI array\n   - Extracts structured fields: `EXIT_SIGNAL`, `STATUS`, `WORK_TYPE`, `FILES_MODIFIED`, error counts\n   - Embeds a `RALPH_STATUS` block parsing protocol that instructs Claude to output structured status\n   - Implements session management (store/retrieve session IDs, check expiration)\n   - Uses git integration to detect file changes (both committed and uncommitted)\n   - Two-stage error filtering to avoid false positives from JSON field names containing \"error\"\n\n2. **`circuit_breaker.sh`** (~20KB) -- Implements the Circuit Breaker pattern from Michael Nygard's \"Release It!\":\n   - Three states: CLOSED (normal), HALF_OPEN (monitoring), OPEN (halted)\n   - Opens after 3 loops with no progress or 5 loops with same error\n   - Auto-recovers: OPEN -> HALF_OPEN -> CLOSED after cooldown (default 30 min)\n   - Persists state to JSON files for durability across restarts\n\n3. **`enable_core.sh`** (~25KB) -- Project setup wizard logic:\n   - Auto-detects project type (TypeScript, Python, Rust, Go) and framework\n   - Imports tasks from beads, GitHub Issues, or PRD documents\n   - Generates `.ralph/` directory structure and configuration\n\n4. **`task_sources.sh`** (~16KB) -- Task import from external sources (beads, GitHub, PRD)\n\n5. **`wizard_utils.sh`** (~15KB) -- Interactive wizard UI utilities\n\n6. **`date_utils.sh`**, `timeout_utils.sh`, `log_utils.sh`, `file_protection.sh` -- Cross-platform utility functions\n\n#### CLI Entry Points (installed globally)\n\nThe `install.sh` script creates seven global commands in `~/.local/bin/`:\n\n| Command | Purpose |\n|---------|---------|\n| `ralph` | Main loop (runs `ralph_loop.sh`) |\n| `ralph-monitor` | Live tmux monitoring dashboard |\n| `ralph-setup` | Create new Ralph project from scratch |\n| `ralph-enable` | Interactive wizard to add Ralph to existing project |\n| `ralph-enable-ci` | Non-interactive version for CI/automation |\n| `ralph-import` | Convert PRD/specs into Ralph project format |\n| `ralph-migrate` | Migrate old flat structure to `.ralph/` subfolder |\n\n---\n\n### Key Features\n\n1. **Dual-Condition Exit Gate** -- Exit requires BOTH completion_indicators >= 2 AND Claude's explicit `EXIT_SIGNAL: true`. This prevents premature exits when Claude says \"phase complete\" but still has more work.\n\n2. **Rate Limiting** -- Two independent hourly limits: API call count (default 100/hr) and token budget (optional, disabled by default). Both reset hourly.\n\n3. **Circuit Breaker** -- Detects stagnation (no file changes, repeated errors, declining output). Three-state machine with auto-recovery.\n\n4. **Session Continuity** -- Preserves Claude Code session context across loop iterations using `--resume <session_id>`. Sessions expire after 24 hours (configurable). Auto-resets on circuit breaker open, SIGINT, or completion.\n\n5. **5-Hour API Limit Handling** -- Three-layer detection (timeout guard, structural JSON `rate_limit_event`, filtered text fallback). In unattended mode, auto-waits instead of exiting.\n\n6. **Live Streaming** -- `--live` flag writes Claude Code output in real-time to `.ralph/live.log`.\n\n7. **JSON + Text Parsing** -- Automatically detects and handles Claude Code CLI JSON output format with fallback to text parsing.\n\n8. **Permission Denial Detection** -- Detects when Claude is denied tool permissions and logs the denied commands.\n\n9. **Git Integration** -- Tracks file changes via git (both committed and uncommitted) for progress detection.\n\n---\n\n### Project Structure Per Project\n\nWhen Ralph is enabled in a project, it creates:\n\n```\nmy-project/\n├── .ralph/\n│   ├── PROMPT.md        # Main development instructions for Claude\n│   ├── fix_plan.md      # Prioritized task list (checkboxes)\n│   ├── AGENT.md         # Build/test commands (auto-maintained)\n│   ├── specs/           # Detailed specifications\n│   │   └── stdlib/      # Reusable patterns\n│   ├── examples/\n│   ├── logs/\n│   └── docs/generated/\n├── .ralphrc             # Project configuration (tool permissions, limits)\n└── src/                 # Source code\n```\n\n---\n\n### The \"Ralph Loop\" Concept\n\nThe \"ralph loop\" is the core idea: Claude Code is invoked repeatedly in a loop. Each iteration:\n\n1. Claude reads `PROMPT.md` for project context and goals\n2. Claude reads `fix_plan.md` for the current task priorities\n3. Claude performs work (implementation, testing, documentation)\n4. Claude outputs a `RALPH_STATUS` block with structured data including `EXIT_SIGNAL`\n5. Ralph's response analyzer parses this output\n6. Ralph decides: continue, halt (circuit breaker), or exit (project complete)\n\nThe PROMPT.md template instructs Claude to always include a `---RALPH_STATUS---` block at the end of each response with fields like `STATUS`, `EXIT_SIGNAL`, `WORK_TYPE`, `FILES_MODIFIED`, and `RECOMMENDATION`. This structured output is what Ralph uses to make intelligent loop control decisions.\n\n---\n\n### Relation to Claude Code\n\nRalph is a **meta-orchestration tool** built on top of Claude Code. It does not modify Claude Code itself -- it wraps the `claude` CLI command and:\n\n- Manages the iterative invocation loop\n- Provides prompt engineering via PROMPT.md templates\n- Parses Claude's output to detect completion\n- Implements safety mechanisms (rate limiting, circuit breaker, session management)\n- Tracks progress via git and task list files\n- Offers monitoring via tmux integration\n\nIt is listed in the \"Awesome Claude Code\" list and is one of the more mature community tools for running Claude Code in autonomous mode."
+    }
+  }
+}

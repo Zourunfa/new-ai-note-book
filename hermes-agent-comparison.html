@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hermes Agent vs OpenClaw：真实对比</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (BLUEPRINT THEME)
+           =========================================== */
+        :root {
+            --primary: #0A1628;
+            --primary-light: #152238;
+            --primary-dark: #050D18;
+            --line-primary: #FFFFFF;
+            --line-secondary: #4A90D9;
+            --line-accent: #00D4FF;
+            --line-dim: rgba(255, 255, 255, 0.3);
+            --text-primary: #FFFFFF;
+            --text-secondary: #8BA4C7;
+            --text-dim: #5A7A9E;
+            --accent: #FF6B35;
+            --accent-secondary: #FFD700;
+            --accent-green: #00FF88;
+            --grid-major: rgba(255, 255, 255, 0.08);
+            --grid-minor: rgba(255, 255, 255, 0.03);
+            --glow-cyan: 0 0 10px rgba(0, 212, 255, 0.5), 0 0 20px rgba(0, 212, 255, 0.3);
+            --glow-green: 0 0 10px rgba(0, 255, 136, 0.5), 0 0 20px rgba(0, 255, 136, 0.3);
+            --font-display: 'Space Grotesk', monospace;
+            --font-body: 'Space Mono', monospace;
+            --font-annotation: 'JetBrains Mono', monospace;
+            --title-size: clamp(2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.5rem, 4vw, 3rem);
+            --h3-size: clamp(1.1rem, 2.5vw, 1.75rem);
+            --body-size: clamp(0.75rem, 1.5vw, 1rem);
+            --small-size: clamp(0.6rem, 1vw, 0.8rem);
+            --slide-padding: clamp(1.5rem, 4vw, 4rem);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--primary);
+            color: var(--text-primary);
+        }
+
+        /* ===========================================
+           SLIDE BASE
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+        }
+
+        /* ===========================================
+           BLUEPRINT GRID
+           =========================================== */
+        .blueprint-grid {
+            background-color: var(--primary);
+            background-image:
+                linear-gradient(var(--grid-minor) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
+                linear-gradient(var(--grid-major) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+            background-size: 20px 20px, 20px 20px, 80px 80px, 80px 80px;
+        }
+
+        /* ===========================================
+           CORNER MARKS
+           =========================================== */
+        .corner-mark {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--line-dim);
+            border-style: solid;
+            border-width: 0;
+        }
+        .corner-mark.tl { top: 20px; left: 20px; border-top-width: 2px; border-left-width: 2px; }
+        .corner-mark.tr { top: 20px; right: 20px; border-top-width: 2px; border-right-width: 2px; }
+        .corner-mark.bl { bottom: 20px; left: 20px; border-bottom-width: 2px; border-left-width: 2px; }
+        .corner-mark.br { bottom: 20px; right: 20px; border-bottom-width: 2px; border-right-width: 2px; }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        .title {
+            font-family: var(--font-display);
+            font-size: var(--title-size);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-shadow: var(--glow-cyan);
+        }
+
+        .title-label {
+            font-family: var(--font-annotation);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--line-accent);
+        }
+
+        .h2 {
+            font-family: var(--font-display);
+            font-size: var(--h2-size);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .h3 {
+            font-family: var(--font-display);
+            font-size: var(--h3-size);
+            font-weight: 500;
+        }
+
+        .body-text {
+            font-family: var(--font-body);
+            font-size: var(--body-size);
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .annotation-text {
+            font-family: var(--font-annotation);
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .divider {
+            width: 200px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--line-accent), transparent);
+            margin: 1.5rem auto;
+        }
+
+        .divider-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--line-secondary), transparent);
+            margin: 1rem 0;
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s var(--ease-out-expo),
+                        transform 0.6s var(--ease-out-expo);
+        }
+
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal:nth-child(1) { transition-delay: 0.05s; }
+        .reveal:nth-child(2) { transition-delay: 0.1s; }
+        .reveal:nth-child(3) { transition-delay: 0.15s; }
+        .reveal:nth-child(4) { transition-delay: 0.2s; }
+        .reveal:nth-child(5) { transition-delay: 0.25s; }
+        .reveal:nth-child(6) { transition-delay: 0.3s; }
+        .reveal:nth-child(7) { transition-delay: 0.35s; }
+        .reveal:nth-child(8) { transition-delay: 0.4s; }
+
+        @keyframes glow-pulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+            50% { text-shadow: 0 0 40px rgba(0, 212, 255, 0.6), 0 0 60px rgba(0, 212, 255, 0.3); }
+        }
+
+        .glow-pulse {
+            animation: glow-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes box-glow-pulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(0, 212, 255, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.4), 0 0 30px rgba(0, 212, 255, 0.2); }
+        }
+
+        .box-glow-pulse {
+            animation: box-glow-pulse 2s ease-in-out infinite;
+        }
+
+        /* ===========================================
+           SLIDE 1: TITLE
+           =========================================== */
+        .title-slide {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .title-container {
+            text-align: center;
+            position: relative;
+            padding: 3rem 4rem;
+            border: 1px solid var(--line-dim);
+            background: rgba(10, 22, 40, 0.6);
+        }
+
+        .title-container .title-label {
+            position: absolute;
+            top: -12px;
+            left: 24px;
+            background: var(--primary);
+            padding: 0 12px;
+        }
+
+        .subtitle {
+            font-family: var(--font-annotation);
+            font-size: clamp(0.75rem, 1.5vw, 1rem);
+            font-weight: 300;
+            color: var(--text-secondary);
+            letter-spacing: 0.1em;
+        }
+
+        .tagline {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--text-dim);
+            margin-top: 1rem;
+            max-width: 600px;
+        }
+
+        .meta-info {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            font-family: var(--font-annotation);
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* ===========================================
+           SLIDE 2: QUICK DATA
+           =========================================== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: clamp(1rem, 3vh, 2rem);
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: clamp(0.5rem, 1.5vw, 1rem);
+            text-align: left;
+            border: 1px solid var(--line-dim);
+        }
+
+        .data-table th {
+            font-family: var(--font-annotation);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--line-accent);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .data-table td {
+            color: var(--text-secondary);
+        }
+
+        .data-table td:first-child {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .hermes-col {
+            color: var(--line-accent) !important;
+        }
+
+        .openclaw-col {
+            color: var(--accent-green) !important;
+        }
+
+        .highlight-value {
+            font-weight: 700;
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+        }
+
+        /* ===========================================
+           SLIDE 3: ARCHITECTURE
+           =========================================== */
+        .arch-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(1rem, 3vw, 3rem);
+            margin-top: clamp(1rem, 3vh, 2rem);
+        }
+
+        .arch-column {
+            border: 1px solid var(--line-dim);
+            background: rgba(10, 22, 40, 0.6);
+            padding: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .arch-column.hermes {
+            border-color: var(--line-accent);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .arch-column.openclaw {
+            border-color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .arch-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .hermes .arch-title { color: var(--line-accent); }
+        .openclaw .arch-title { color: var(--accent-green); }
+
+        .arch-subtitle {
+            font-family: var(--font-annotation);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        .arch-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .arch-layer {
+            border: 1px solid var(--line-dim);
+            padding: 0.6rem 1rem;
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .arch-layer .layer-num {
+            font-family: var(--font-annotation);
+            font-size: 9px;
+            color: var(--line-accent);
+            width: 24px;
+        }
+
+        .arch-layer .layer-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .arch-motto {
+            font-family: var(--font-body);
+            font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+            color: var(--text-primary);
+            text-align: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border: 1px dashed var(--line-dim);
+        }
+
+        /* ===========================================
+           SLIDE 4: COMPARISON CARDS
+           =========================================== */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+            margin-top: clamp(1rem, 2vh, 1.5rem);
+        }
+
+        .compare-card {
+            border: 1px solid var(--line-dim);
+            background: rgba(10, 22, 40, 0.6);
+            padding: clamp(0.75rem, 1.5vw, 1.2rem);
+            transition: all 0.3s;
+        }
+
+        .compare-card:hover {
+            border-color: var(--line-accent);
+            transform: translateY(-2px);
+        }
+
+        .compare-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .compare-card .card-title {
+            font-family: var(--font-display);
+            font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+            font-weight: 600;
+        }
+
+        .winner-badge {
+            font-family: var(--font-annotation);
+            font-size: 9px;
+            text-transform: uppercase;
+            padding: 0.2rem 0.5rem;
+            border: 1px solid;
+        }
+
+        .winner-badge.hermes {
+            color: var(--line-accent);
+            border-color: var(--line-accent);
+        }
+
+        .winner-badge.openclaw {
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .winner-badge.tie {
+            color: var(--text-dim);
+            border-color: var(--text-dim);
+        }
+
+        .compare-card .card-content {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .stat-highlight {
+            color: var(--line-accent);
+            font-weight: 600;
+        }
+
+        .stat-highlight-green {
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        /* ===========================================
+           SLIDE 5: MEMORY DEEP DIVE
+           =========================================== */
+        .memory-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(1rem, 3vw, 2rem);
+            margin-top: clamp(1rem, 3vh, 2rem);
+        }
+
+        .memory-card {
+            border: 1px solid var(--line-dim);
+            background: rgba(10, 22, 40, 0.6);
+            padding: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .memory-card.hermes {
+            border-color: var(--line-accent);
+        }
+
+        .memory-card .card-title {
+            font-family: var(--font-display);
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--line-accent);
+        }
+
+        .memory-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .memory-layer {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .memory-layer .layer-icon {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--line-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .memory-layer .layer-info {
+            flex: 1;
+        }
+
+        .memory-layer .layer-name {
+            font-size: var(--small-size);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .memory-layer .layer-desc {
+            font-size: clamp(0.6rem, 0.9vw, 0.75rem);
+            color: var(--text-dim);
+        }
+
+        .openclaw-simple {
+            border: 1px solid var(--accent-green);
+            padding: clamp(1rem, 2vw, 1.5rem);
+            text-align: center;
+        }
+
+        .openclaw-simple .simple-icon {
+            font-size: 32px;
+            margin-bottom: 0.5rem;
+        }
+
+        .openclaw-simple .simple-title {
+            font-family: var(--font-display);
+            font-size: clamp(1rem, 2vw, 1.4rem);
+            font-weight: 700;
+            color: var(--accent-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .openclaw-simple .simple-desc {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+        }
+
+        /* ===========================================
+           SLIDE 6: INSTALL & DEPLOY
+           =========================================== */
+        .install-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(1rem, 3vw, 2rem);
+            margin-top: clamp(1rem, 3vh, 2rem);
+        }
+
+        .install-card {
+            border: 1px solid var(--line-dim);
+            background: rgba(10, 22, 40, 0.6);
+            padding: clamp(1rem, 2vw, 1.5rem);
+        }
+
+        .install-card .install-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .hermes .install-title { color: var(--line-accent); }
+        .openclaw .install-title { color: var(--accent-green); }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--line-dim);
+            padding: clamp(0.5rem, 1vw, 1rem);
+            font-family: var(--font-annotation);
+            font-size: clamp(0.65rem, 1vw, 0.85rem);
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            overflow-x: auto;
+        }
+
+        .code-block .comment {
+            color: var(--text-dim);
+        }
+
+        .code-block .command {
+            color: var(--line-accent);
+        }
+
+        .cost-info {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .cost-tag {
+            border: 1px solid var(--line-dim);
+            padding: 0.3rem 0.8rem;
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+        }
+
+        .cost-tag .cost-label {
+            color: var(--text-dim);
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+
+        /* ===========================================
+           SLIDE 7: RECOMMENDATION
+           =========================================== */
+        .rec-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(0.75rem, 2vw, 1.5rem);
+            margin-top: clamp(1rem, 3vh, 2rem);
+        }
+
+        .rec-card {
+            border: 1px solid var(--line-dim);
+            background: rgba(10, 22, 40, 0.6);
+            padding: clamp(1rem, 2vw, 1.5rem);
+            text-align: center;
+        }
+
+        .rec-card .week-label {
+            font-family: var(--font-annotation);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--line-accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .rec-card .rec-title {
+            font-family: var(--font-display);
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .rec-card .rec-content {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .rec-card .rec-highlight {
+            display: inline-block;
+            margin-top: 0.75rem;
+            padding: 0.3rem 0.8rem;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-family: var(--font-annotation);
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+
+        .warning-box {
+            margin-top: clamp(1rem, 2vh, 1.5rem);
+            border: 1px solid var(--accent);
+            background: rgba(255, 107, 53, 0.1);
+            padding: clamp(0.75rem, 1.5vw, 1rem);
+            text-align: center;
+        }
+
+        .warning-box .warning-text {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            color: var(--accent);
+        }
+
+        /* ===========================================
+           NAVIGATION
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border: 1px solid var(--line-dim);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-dot:hover,
+        .nav-dot.active {
+            background: var(--line-accent);
+            border-color: var(--line-accent);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-annotation);
+            font-size: 10px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* ===========================================
+           RESPONSIVE
+           =========================================== */
+        @media (max-width: 900px) {
+            .arch-comparison,
+            .compare-grid,
+            .memory-comparison,
+            .install-grid,
+            .rec-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav-dots"></nav>
+    <div class="keyboard-hint">← → Arrow Keys to Navigate</div>
+
+    <!-- ===========================================
+         SLIDE 1: TITLE
+         =========================================== -->
+    <section class="slide title-slide blueprint-grid" data-slide="1">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark bl"></div>
+        <div class="corner-mark br"></div>
+
+        <div class="title-container reveal">
+            <span class="title-label" data-label="SECTION 01">SECTION 01</span>
+            <h1 class="title glow-pulse">HERMES vs OPENCLAW</h1>
+            <div class="divider"></div>
+            <p class="subtitle">一周深度对比 · 真实使用感受</p>
+        </div>
+
+        <p class="tagline reveal" style="margin-top: 2rem; text-align: center;">
+            两个都是 MIT 开源。选哪个，取决于你更在意"长期进化"还是"眼下能用"。
+        </p>
+
+        <div class="meta-info">Rev. 01 | 2026</div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 2: QUICK DATA
+         =========================================== -->
+    <section class="slide blueprint-grid" data-slide="2">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark bl"></div>
+        <div class="corner-mark br"></div>
+
+        <div class="slide-content">
+            <div class="title-label reveal">SECTION 02</div>
+            <h2 class="h2 reveal" style="margin-top: 0.5rem;">数据快览</h2>
+            <div class="divider-line reveal"></div>
+
+            <table class="data-table reveal">
+                <thead>
+                    <tr>
+                        <th>维度</th>
+                        <th class="hermes-col">Hermes Agent</th>
+                        <th class="openclaw-col">OpenClaw</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>GitHub Stars</td>
+                        <td class="hermes-col highlight-value">41.3k</td>
+                        <td class="openclaw-col highlight-value">35.3k</td>
+                    </tr>
+                    <tr>
+                        <td>发布时间</td>
+                        <td class="hermes-col">2026年2月</td>
+                        <td class="openclaw-col">2025年底爆发</td>
+                    </tr>
+                    <tr>
+                        <td>核心卖点</td>
+                        <td class="hermes-col">自我学习循环</td>
+                        <td class="openclaw-col">多平台集成</td>
+                    </tr>
+                    <tr>
+                        <td>模型支持</td>
+                        <td class="hermes-col"><span class="stat-highlight">400+</span> 模型</td>
+                        <td class="openclaw-col">主要依赖 Anthropic</td>
+                    </tr>
+                    <tr>
+                        <td>技能生态</td>
+                        <td class="hermes-col">动态自生成</td>
+                        <td class="openclaw-col"><span class="stat-highlight-green">13,700+</span> ClawHub</td>
+                    </tr>
+                    <tr>
+                        <td>部署成本</td>
+                        <td class="hermes-col">$5 VPS 起</td>
+                        <td class="openclaw-col">免费自托管 / $59/月云</td>
+                    </tr>
+                    <tr>
+                        <td>多平台覆盖</td>
+                        <td class="hermes-col">飞书/钉钉/企微/TG</td>
+                        <td class="openclaw-col"><span class="stat-highlight-green">50+</span> 原生渠道</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 3: ARCHITECTURE
+         =========================================== -->
+    <section class="slide blueprint-grid" data-slide="3">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark bl"></div>
+        <div class="corner-mark br"></div>
+
+        <div class="slide-content">
+            <div class="title-label reveal">SECTION 03</div>
+            <h2 class="h2 reveal" style="margin-top: 0.5rem;">架构思路完全不同</h2>
+            <div class="divider-line reveal"></div>
+
+            <div class="arch-comparison">
+                <!-- HERMES -->
+                <div class="arch-column hermes reveal">
+                    <div class="arch-title">HERMES</div>
+                    <div class="arch-subtitle">以「学习」为核心</div>
+                    <div class="arch-layers">
+                        <div class="arch-layer">
+                            <span class="layer-num">01</span>
+                            <span>用户输入</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">02</span>
+                            <span>Agent Loop 执行</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">03</span>
+                            <span><span class="stat-highlight">四层记忆</span> → 热/冷/程序/向量</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">04</span>
+                            <span><span class="stat-highlight">自动提炼 Skill</span> → 存经验</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">05</span>
+                            <span>5轮迭代 → <span class="stat-highlight">+15-30% 成功率</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OPENCLAW -->
+                <div class="arch-column openclaw reveal">
+                    <div class="arch-title">OPENCLAW</div>
+                    <div class="arch-subtitle">以「连接」为核心</div>
+                    <div class="arch-layers">
+                        <div class="arch-layer">
+                            <span class="layer-num">01</span>
+                            <span>50+ 平台接入层</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">02</span>
+                            <span>ReAct 推理核心</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">03</span>
+                            <span>工具执行层</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">04</span>
+                            <span>安全沙箱隔离</span>
+                        </div>
+                        <div class="arch-layer">
+                            <span class="layer-num">05</span>
+                            <span>ClawHub <span class="stat-highlight-green">下载现成技能</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="arch-motto reveal">
+                Hermes 想当你的 <span style="color: var(--line-accent);">搭档</span> ·
+                OpenClaw 想当你的 <span style="color: var(--accent-green);">瑞士军刀</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 4: CORE COMPARISON
+         =========================================== -->
+    <section class="slide blueprint-grid" data-slide="4">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark bl"></div>
+        <div class="corner-mark br"></div>
+
+        <div class="slide-content">
+            <div class="title-label reveal">SECTION 04</div>
+            <h2 class="h2 reveal" style="margin-top: 0.5rem;">逐项对比</h2>
+            <div class="divider-line reveal"></div>
+
+            <div class="compare-grid">
+                <div class="compare-card reveal">
+                    <div class="card-header">
+                        <span class="card-title">自我学习能力</span>
+                        <span class="winner-badge hermes">HERMES 胜</span>
+                    </div>
+                    <div class="card-content">
+                        Hermes 内置学习闭环，成功经验自动压缩成可复用 Skill。<br>
+                        OpenClaw 技能需人工编写，不会进化。
+                    </div>
+                </div>
+
+                <div class="compare-card reveal">
+                    <div class="card-header">
+                        <span class="card-title">多平台集成</span>
+                        <span class="winner-badge openclaw">OPENCLAW 胜</span>
+                    </div>
+                    <div class="card-content">
+                        OpenClaw 支持 50+ 原生渠道 + iOS/Android App + 语音唤醒。<br>
+                        Hermes 覆盖主流平台，但覆盖面更窄。
+                    </div>
+                </div>
+
+                <div class="compare-card reveal">
+                    <div class="card-header">
+                        <span class="card-title">技能生态</span>
+                        <span class="winner-badge openclaw">OPENCLAW 短期赢</span>
+                    </div>
+                    <div class="card-content">
+                        ClawHub 13,700+ 社区技能，装上就能用。<br>
+                        Hermes 技能动态生成，第三方数量暂少，但长期潜力大。
+                    </div>
+                </div>
+
+                <div class="compare-card reveal">
+                    <div class="card-header">
+                        <span class="card-title">模型灵活性</span>
+                        <span class="winner-badge hermes">HERMES 胜</span>
+                    </div>
+                    <div class="card-content">
+                        Hermes 支持 <span class="stat-highlight">400+ 模型</span>，OpenRouter/z.ai/GLM/Kimi/MiniMax 等一键切换。<br>
+                        OpenClaw 主要依赖 Anthropic API。
+                    </div>
+                </div>
+
+                <div class="compare-card reveal">
+                    <div class="card-header">
+                        <span class="card-title">记忆深度</span>
+                        <span class="winner-badge hermes">HERMES 胜</span>
+                    </div>
+                    <div class="card-content">
+                        Hermes 四层记忆 + FTS5 全文检索，跨会话精准找回。<br>
+                        OpenClaw SQLite 持久化，深度较浅。
+                    </div>
+                </div>
+
+                <div class="compare-card reveal">
+                    <div class="card-header">
+                        <span class="card-title">移动端体验</span>
+                        <span class="winner-badge openclaw">OPENCLAW 胜</span>
+                    </div>
+                    <div class="card-content">
+                        OpenClaw 原生 App + Voice Wake + Live Canvas。<br>
+                        Hermes 主要靠 Telegram 语音转文字。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 5: MEMORY DEEP DIVE
+         =========================================== -->
+    <section class="slide blueprint-grid" data-slide="5">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark bl"></div>
+        <div class="corner-mark br"></div>
+
+        <div class="slide-content">
+            <div class="title-label reveal">SECTION 05</div>
+            <h2 class="h2 reveal" style="margin-top: 0.5rem;">记忆系统深度对比</h2>
+            <div class="divider-line reveal"></div>
+
+            <div class="memory-comparison">
+                <!-- HERMES MEMORY -->
+                <div class="memory-card hermes reveal">
+                    <div class="card-title">🧠 Hermes 四层记忆</div>
+                    <div class="memory-layers">
+                        <div class="memory-layer">
+                            <div class="layer-icon">💬</div>
+                            <div class="layer-info">
+                                <div class="layer-name">热记忆 (Hot)</div>
+                                <div class="layer-desc">当前会话上下文</div>
+                            </div>
+                        </div>
+                        <div class="memory-layer">
+                            <div class="layer-icon">📜</div>
+                            <div class="layer-info">
+                                <div class="layer-name">冷记忆 (Cold)</div>
+                                <div class="layer-desc">历史会话持久化</div>
+                            </div>
+                        </div>
+                        <div class="memory-layer">
+                            <div class="layer-icon">🔧</div>
+                            <div class="layer-info">
+                                <div class="layer-name">程序记忆 (Procedural)</div>
+                                <div class="layer-desc">Skills 技能模板库</div>
+                            </div>
+                        </div>
+                        <div class="memory-layer">
+                            <div class="layer-icon">🔍</div>
+                            <div class="layer-info">
+                                <div class="layer-name">向量记忆 (Vector)</div>
+                                <div class="layer-desc">语义相似度检索</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem; font-size: var(--small-size); color: var(--line-accent);">
+                        + FTS5 全文搜索引擎
+                    </div>
+                </div>
+
+                <!-- OPENCLAW MEMORY -->
+                <div class="openclaw-simple reveal">
+                    <div class="simple-icon">📦</div>
+                    <div class="simple-title">OpenClaw</div>
+                    <div class="simple-desc">
+                        SQLite 持久化存储<br>
+                        基础会话保持<br>
+                        无分层检索能力
+                    </div>
+                    <div style="margin-top: 1rem; font-size: var(--small-size); color: var(--text-dim);">
+                        技能需人工编写，不会自动进化
+                    </div>
+                </div>
+            </div>
+
+            <div class="arch-motto reveal" style="margin-top: clamp(1rem, 2vh, 1.5rem);">
+                Hermes 用得越久越聪明 · OpenClaw 开箱即用但不会进化
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 6: INSTALL & DEPLOY
+         =========================================== -->
+    <section class="slide blueprint-grid" data-slide="6">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark bl"></div>
+        <div class="corner-mark br"></div>
+
+        <div class="slide-content">
+            <div class="title-label reveal">SECTION 06</div>
+            <h2 class="h2 reveal" style="margin-top: 0.5rem;">安装与部署</h2>
+            <div class="divider-line reveal"></div>
+
+            <div class="install-grid">
+                <!-- HERMES -->
+                <div class="install-card hermes reveal">
+                    <div class="install-title">HERMES</div>
+                    <div class="code-block">
+                        <span class="comment"># 一行命令安装</span><br>
+                        <span class="command">curl -fsSL .../install.sh | bash</span><br><br>
+                        <span class="comment"># 交互式设置</span><br>
+                        <span class="command">hermes setup</span><br><br>
+                        <span class="comment"># 从 OpenClaw 迁移</span><br>
+                        <span class="command">hermes claw migrate</span>
+                    </div>
+                    <div class="cost-info">
+                        <div class="cost-tag">
+                            <div class="cost-label">VPS</div>
+                            $5/月 起
+                        </div>
+                        <div class="cost-tag">
+                            <div class="cost-label">Modal</div>
+                            空闲零成本
+                        </div>
+                        <div class="cost-tag">
+                            <div class="cost-label">自托管</div>
+                            免费
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OPENCLAW -->
+                <div class="install-card openclaw reveal">
+                    <div class="install-title">OPENCLAW</div>
+                    <div class="code-block">
+                        <span class="comment"># npm 全局安装</span><br>
+                        <span class="command">npm install -g openclaw@latest</span><br><br>
+                        <span class="comment"># 启动守护进程</span><br>
+                        <span class="command">openclaw onboard --install-daemon</span>
+                    </div>
+                    <div class="cost-info">
+                        <div class="cost-tag">
+                            <div class="cost-label">自托管</div>
+                            免费
+                        </div>
+                        <div class="cost-tag">
+                            <div class="cost-label">云端</div>
+                            $59/月
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box reveal">
+                <span class="warning-text">
+                    ⚠️ OpenClaw ClawHub 曾被攻击过一次（已修复）· Hermes 有供应链审计
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         SLIDE 7: RECOMMENDATION
+         =========================================== -->
+    <section class="slide blueprint-grid" data-slide="7">
+        <div class="corner-mark tl"></div>
+        <div class="corner-mark tr"></div>
+        <div class="corner-mark bl"></div>
+        <div class="corner-mark br"></div>
+
+        <div class="slide-content">
+            <div class="title-label reveal">SECTION 07</div>
+            <h2 class="h2 reveal" style="margin-top: 0.5rem;">我的建议</h2>
+            <div class="divider-line reveal"></div>
+
+            <div class="rec-grid">
+                <div class="rec-card reveal">
+                    <div class="week-label">第一周</div>
+                    <div class="rec-title">并行部署</div>
+                    <div class="rec-content">
+                        Hermes 和 OpenClaw 同时跑，各选 1-2 个高频场景测试（策略监控、异常诊断）
+                    </div>
+                </div>
+                <div class="rec-card reveal">
+                    <div class="week-label">第二周</div>
+                    <div class="rec-title">对比效果</div>
+                    <div class="rec-content">
+                        响应速度、准确度、技能积累效果<br>
+                        哪个用着顺手留哪个
+                    </div>
+                </div>
+                <div class="rec-card reveal">
+                    <div class="week-label">之后</div>
+                    <div class="rec-title">按场景分工</div>
+                    <div class="rec-content">
+                        或继续并行，根据实际需求选择<br>
+                        两个都是 MIT 开源
+                    </div>
+                </div>
+            </div>
+
+            <div class="warning-box reveal">
+                <span class="warning-text">
+                    ⚠️ Hermes 技能积累需要时间，别用三天就下结论。<br>
+                    官方说需要 <span style="color: var(--line-accent); font-weight: 600;">2-4 周</span> 才能明显体现优势。
+                </span>
+            </div>
+
+            <div class="arch-motto reveal" style="margin-top: clamp(1rem, 2vh, 1.5rem);">
+                选 Hermes = 投资「长期进化」· 选 OpenClaw = 追求「眼下能用」
+            </div>
+        </div>
+    </section>
+
+    <script>
+        class SlidePresentation {
+            constructor() {
+                this.slides = document.querySelectorAll('.slide');
+                this.currentSlide = 0;
+                this.setupIntersectionObserver();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupNavDots();
+            }
+
+            setupIntersectionObserver() {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            this.currentSlide = Array.from(this.slides).indexOf(entry.target);
+                            this.updateNavDots();
+                        }
+                    });
+                }, { threshold: 0.5 });
+
+                this.slides.forEach(slide => observer.observe(slide));
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+                        e.preventDefault();
+                        this.nextSlide();
+                    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        this.prevSlide();
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startY = 0;
+                document.addEventListener('touchstart', (e) => {
+                    startY = e.touches[0].clientY;
+                });
+                document.addEventListener('touchend', (e) => {
+                    const diffY = startY - e.changedTouches[0].clientY;
+                    if (Math.abs(diffY) > 50) {
+                        if (diffY > 0) this.nextSlide();
+                        else this.prevSlide();
+                    }
+                });
+            }
+
+            setupNavDots() {
+                const navContainer = document.querySelector('.nav-dots');
+                this.slides.forEach((_, index) => {
+                    const dot = document.createElement('div');
+                    dot.className = 'nav-dot';
+                    dot.addEventListener('click', () => this.goToSlide(index));
+                    navContainer.appendChild(dot);
+                });
+                this.updateNavDots();
+            }
+
+            updateNavDots() {
+                document.querySelectorAll('.nav-dot').forEach((dot, index) => {
+                    dot.classList.toggle('active', index === this.currentSlide);
+                });
+            }
+
+            nextSlide() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.goToSlide(this.currentSlide + 1);
+                }
+            }
+
+            prevSlide() {
+                if (this.currentSlide > 0) {
+                    this.goToSlide(this.currentSlide - 1);
+                }
+            }
+
+            goToSlide(index) {
+                this.slides[index].scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new SlidePresentation();
+        });
+    </script>
+</body>
+</html>
